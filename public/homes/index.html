@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Product Dashboard - Enhanced</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                font-family: "Inter", system-ui, -apple-system, sans-serif;
+            }
+            .fade-in {
+                animation: fadeIn 0.3s ease-in;
+            }
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            .slide-up {
+                animation: slideUp 0.3s ease-out;
+            }
+            @keyframes slideUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+            .slide-in-right {
+                animation: slideInRight 0.4s ease-out;
+            }
+            @keyframes slideInRight {
+                from {
+                    opacity: 0;
+                    transform: translateX(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+            }
+            .shake {
+                animation: shake 0.5s;
+            }
+            @keyframes shake {
+                0%,
+                100% {
+                    transform: translateX(0);
+                }
+                10%,
+                30%,
+                50%,
+                70%,
+                90% {
+                    transform: translateX(-5px);
+                }
+                20%,
+                40%,
+                60%,
+                80% {
+                    transform: translateX(5px);
+                }
+            }
+            #qr-reader {
+                width: 100%;
+            }
+            #qr-reader__scan_region {
+                border: 2px solid #3b82f6 !important;
+            }
+            .page {
+                display: none;
+            }
+            .page.active {
+                display: block;
+            }
+            .tab {
+                cursor: pointer;
+            }
+            .tab.active {
+                color: #2563eb;
+                border-bottom: 2px solid #2563eb;
+            }
+        </style>
+    </head>
+    <body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+        <!-- ======================== DASHBOARD PAGE ======================== -->
+        <div id="dashboardPage" class="page">
+            <!-- Header -->
+            <header
+                class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-40"
+            >
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex justify-between items-center py-4">
+                        <div class="flex items-center space-x-3">
+                            <div
+                                class="bg-gradient-to-br from-blue-600 to-blue-700 w-12 h-12 rounded-xl flex items-center justify-center shadow-md"
+                            >
+                                <svg
+                                    class="w-6 h-6 text-white"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                                    />
+                                </svg>
+                            </div>
+                            <div>
+                                <h1 class="text-2xl font-bold text-gray-800">
+                                    Product Dashboard
+                                </h1>
+                                <p class="text-xs text-gray-500">
+                                    Manage your inventory
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="hidden sm:block text-right">
+                                <p
+                                    class="text-sm font-medium text-gray-700"
+                                    id="userDisplay"
+                                ></p>
+                                <p class="text-xs text-gray-500">
+                                    Administrator
+                                </p>
+                            </div>
+                            <button
+                                id="logoutBtn"
+                                class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition flex items-center space-x-2"
+                            >
+                                <svg
+                                    class="w-4 h-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                                    />
+                                </svg>
+                                <span>Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tabs -->
+            <div class="bg-white border-b border-gray-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex space-x-8">
+                        <div
+                            class="tab active py-4 font-semibold text-gray-600 border-b-2 border-transparent"
+                            data-tab="products"
+                        >
+                            Products
+                        </div>
+                        <div
+                            class="tab py-4 font-semibold text-gray-600 border-b-2 border-transparent"
+                            data-tab="users"
+                        >
+                            User Management
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <!-- Products Tab -->
+                <div id="productsTab" class="tab-content">
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div
+                            class="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-600 slide-in-right"
+                        >
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p
+                                        class="text-sm text-gray-500 font-medium"
+                                    >
+                                        Total Products
+                                    </p>
+                                    <p
+                                        class="text-3xl font-bold text-gray-800 mt-1"
+                                        id="totalProducts"
+                                    >
+                                        0
+                                    </p>
+                                </div>
+                                <div class="bg-blue-100 rounded-full p-3">
+                                    <svg
+                                        class="w-8 h-8 text-blue-600"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                                        />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            class="bg-white rounded-xl shadow-md p-6 border-l-4 border-green-600 slide-in-right"
+                            style="animation-delay: 0.1s"
+                        >
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p
+                                        class="text-sm text-gray-500 font-medium"
+                                    >
+                                        Total Stock
+                                    </p>
+                                    <p
+                                        class="text-3xl font-bold text-gray-800 mt-1"
+                                        id="totalStock"
+                                    >
+                                        0
+                                    </p>
+                                </div>
+                                <div class="bg-green-100 rounded-full p-3">
+                                    <svg
+                                        class="w-8 h-8 text-green-600"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                                        />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div
+                            class="bg-white rounded-xl shadow-md p-6 border-l-4 border-purple-600 slide-in-right"
+                            style="animation-delay: 0.2s"
+                        >
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p
+                                        class="text-sm text-gray-500 font-medium"
+                                    >
+                                        Total Value
+                                    </p>
+                                    <p
+                                        class="text-3xl font-bold text-gray-800 mt-1"
+                                        id="totalValue"
+                                    >
+                                        $0
+                                    </p>
+                                </div>
+                                <div class="bg-purple-100 rounded-full p-3">
+                                    <svg
+                                        class="w-8 h-8 text-purple-600"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                        />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap gap-4 mb-8">
+                        <button
+                            id="addProductBtn"
+                            class="flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-800 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                        >
+                            <svg
+                                class="w-5 h-5"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M12 4v16m8-8H4"
+                                />
+                            </svg>
+                            <span>Add Product</span>
+                        </button>
+
+                        <button
+                            id="scanQRBtn"
+                            class="flex items-center space-x-2 bg-gradient-to-r from-green-600 to-green-700 text-white px-6 py-3 rounded-lg font-semibold hover:from-green-700 hover:to-green-800 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                        >
+                            <svg
+                                class="w-5 h-5"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"
+                                />
+                            </svg>
+                            <span>Scan QR Code</span>
+                        </button>
+                    </div>
+
+                    <!-- Products Grid -->
+                    <div class="mb-4">
+                        <h2 class="text-xl font-bold text-gray-800">
+                            Products
+                        </h2>
+                        <p class="text-sm text-gray-500">
+                            Manage and view all your products
+                        </p>
+                    </div>
+                    <div
+                        id="productsGrid"
+                        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                    ></div>
+                </div>
+
+                <!-- Users Tab -->
+                <div id="usersTab" class="tab-content hidden">
+                    <div class="mb-8">
+                        <button
+                            id="addUserBtn"
+                            class="flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-blue-800 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                        >
+                            <svg
+                                class="w-5 h-5"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M12 4v16m8-8H4"
+                                />
+                            </svg>
+                            <span>Add User</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-gray-50 border-b border-gray-200">
+                                <tr>
+                                    <th
+                                        class="px-6 py-4 text-left text-sm font-semibold text-gray-700"
+                                    >
+                                        Username
+                                    </th>
+                                    <th
+                                        class="px-6 py-4 text-left text-sm font-semibold text-gray-700"
+                                    >
+                                        Email
+                                    </th>
+                                    <th
+                                        class="px-6 py-4 text-left text-sm font-semibold text-gray-700"
+                                    >
+                                        Role
+                                    </th>
+                                    <th
+                                        class="px-6 py-4 text-left text-sm font-semibold text-gray-700"
+                                    >
+                                        Status
+                                    </th>
+                                    <th
+                                        class="px-6 py-4 text-left text-sm font-semibold text-gray-700"
+                                    >
+                                        Actions
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody
+                                id="usersTable"
+                                class="divide-y divide-gray-200"
+                            ></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Add/Edit Product Modal -->
+        <div
+            id="productModal"
+            class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+        >
+            <div
+                class="bg-white rounded-2xl shadow-2xl w-full max-w-md fade-in"
+            >
+                <div class="p-6 border-b border-gray-200">
+                    <h2
+                        id="modalTitle"
+                        class="text-2xl font-bold text-gray-800"
+                    >
+                        Add Product
+                    </h2>
+                </div>
+
+                <form id="productForm" class="p-6 space-y-4">
+                    <input type="hidden" id="productId" />
+
+                    <div>
+                        <label
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                            >Product Name</label
+                        >
+                        <input
+                            type="text"
+                            id="productName"
+                            required
+                            class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition outline-none"
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                            >SKU</label
+                        >
+                        <input
+                            type="text"
+                            id="productSKU"
+                            required
+                            class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition outline-none"
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                            >Price ($)</label
+                        >
+                        <input
+                            type="number"
+                            id="productPrice"
+                            step="0.01"
+                            required
+                            class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition outline-none"
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                            >Stock</label
+                        >
+                        <input
+                            type="number"
+                            id="productStock"
+                            required
+                            class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition outline-none"
+                        />
+                    </div>
+
+                    <div class="flex space-x-3 pt-4">
+                        <button
+                            type="submit"
+                            class="flex-1 bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+                        >
+                            Save Product
+                        </button>
+                        <button
+                            type="button"
+                            id="cancelProductBtn"
+                            class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition"
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div
+            id="deleteModal"
+            class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+        >
+            <div
+                class="bg-white rounded-2xl shadow-2xl w-full max-w-md fade-in"
+            >
+                <div class="p-6">
+                    <div
+                        class="flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mx-auto mb-4"
+                    >
+                        <svg
+                            class="w-8 h-8 text-red-600"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                            />
+                        </svg>
+                    </div>
+                    <h3
+                        class="text-xl font-bold text-gray-800 text-center mb-2"
+                    >
+                        Delete Confirmation
+                    </h3>
+                    <p
+                        class="text-gray-600 text-center mb-6"
+                        id="deleteMessage"
+                    >
+                        Are you sure you want to delete this item? This action
+                        cannot be undone.
+                    </p>
+
+                    <div class="flex space-x-3">
+                        <button
+                            id="confirmDeleteBtn"
+                            class="flex-1 bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition"
+                        >
+                            Delete
+                        </button>
+                        <button
+                            id="cancelDeleteBtn"
+                            class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition"
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add/Edit User Modal -->
+        <div
+            id="userModal"
+            class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+        >
+            <div
+                class="bg-white rounded-2xl shadow-2xl w-full max-w-md fade-in"
+            >
+                <div class="p-6 border-b border-gray-200">
+                    <h2
+                        id="userModalTitle"
+                        class="text-2xl font-bold text-gray-800"
+                    >
+                        Add User
+                    </h2>
+                </div>
+
+                <form id="userForm" class="p-6 space-y-4">
+                    <input type="hidden" id="userId" />
+
+                    <div>
+                        <label
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                            >Username</label
+                        >
+                        <input
+                            type="text"
+                            id="userUsername"
+                            required
+                            class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition outline-none"
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                            >Email</label
+                        >
+                        <input
+                            type="email"
+                            id="userEmail"
+                            required
+                            class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition outline-none"
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                            >Password</label
+                        >
+                        <input
+                            type="password"
+                            id="userPassword"
+                            class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition outline-none"
+                            placeholder="Leave blank to keep current password"
+                        />
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                            >Role</label
+                        >
+                        <select
+                            id="userRole"
+                            required
+                            class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition outline-none"
+                        >
+                            <option value="Admin">Admin</option>
+                            <option value="Manager">Manager</option>
+                            <option value="User">User</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                            >Status</label
+                        >
+                        <select
+                            id="userStatus"
+                            required
+                            class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition outline-none"
+                        >
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    <div class="flex space-x-3 pt-4">
+                        <button
+                            type="submit"
+                            class="flex-1 bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+                        >
+                            Save User
+                        </button>
+                        <button
+                            type="button"
+                            id="cancelUserBtn"
+                            class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-300 transition"
+                        >
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- QR Scanner Modal -->
+        <div
+            id="scannerModal"
+            class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+        >
+            <div
+                class="bg-white rounded-2xl shadow-2xl w-full max-w-lg fade-in"
+            >
+                <div
+                    class="p-6 border-b border-gray-200 flex justify-between items-center"
+                >
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        Scan QR Code
+                    </h2>
+                    <button
+                        id="closeScannerBtn"
+                        class="text-gray-500 hover:text-gray-700"
+                    >
+                        <svg
+                            class="w-6 h-6"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"
+                            />
+                        </svg>
+                    </button>
+                </div>
+                <div class="p-6">
+                    <div
+                        id="qr-reader"
+                        class="rounded-lg overflow-hidden"
+                    ></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Details Modal -->
+        <div
+            id="detailsModal"
+            class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50"
+        >
+            <div
+                class="bg-white rounded-2xl shadow-2xl w-full max-w-md fade-in"
+            >
+                <div
+                    class="p-6 border-b border-gray-200 flex justify-between items-center"
+                >
+                    <h2 class="text-2xl font-bold text-gray-800">
+                        Product Details
+                    </h2>
+                    <button
+                        id="closeDetailsBtn"
+                        class="text-gray-500 hover:text-gray-700"
+                    >
+                        <svg
+                            class="w-6 h-6"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"
+                            />
+                        </svg>
+                    </button>
+                </div>
+
+                <div id="productDetails" class="p-6 space-y-4"></div>
+
+                <div class="p-6 border-t border-gray-200">
+                    <div
+                        id="qrCodeContainer"
+                        class="flex justify-center mb-4"
+                    ></div>
+                    <button
+                        id="downloadQRBtn"
+                        class="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
+                    >
+                        Download QR Code
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // App State
+            let products = [
+                {
+                    id: 1,
+                    name: "Wireless Mouse",
+                    sku: "WM-001",
+                    price: 29.99,
+                    stock: 150,
+                },
+                {
+                    id: 2,
+                    name: "Mechanical Keyboard",
+                    sku: "MK-002",
+                    price: 89.99,
+                    stock: 75,
+                },
+                {
+                    id: 3,
+                    name: "USB-C Hub",
+                    sku: "UH-003",
+                    price: 45.5,
+                    stock: 200,
+                },
+            ];
+
+            let users = [
+                {
+                    id: 1,
+                    username: "admin",
+                    email: "admin@example.com",
+                    password: "password",
+                    role: "Admin",
+                    status: "Active",
+                },
+                {
+                    id: 2,
+                    username: "john_manager",
+                    email: "john@example.com",
+                    password: "password123",
+                    role: "Manager",
+                    status: "Active",
+                },
+                {
+                    id: 3,
+                    username: "jane_user",
+                    email: "jane@example.com",
+                    password: "password123",
+                    role: "User",
+                    status: "Inactive",
+                },
+            ];
+
+            let currentUser = null;
+            let editingProductId = null;
+            let editingUserId = null;
+            let html5QrCode = null;
+            let deleteCallback = null;
+
+            // DOM Elements
+            const loginPage = document.getElementById("loginPage");
+            const dashboardPage = document.getElementById("dashboardPage");
+            const loginForm = document.getElementById("loginForm");
+            const logoutBtn = document.getElementById("logoutBtn");
+            const addProductBtn = document.getElementById("addProductBtn");
+            const addUserBtn = document.getElementById("addUserBtn");
+            const scanQRBtn = document.getElementById("scanQRBtn");
+            const productModal = document.getElementById("productModal");
+            const userModal = document.getElementById("userModal");
+            const scannerModal = document.getElementById("scannerModal");
+            const detailsModal = document.getElementById("detailsModal");
+            const deleteModal = document.getElementById("deleteModal");
+            const productForm = document.getElementById("productForm");
+            const userForm = document.getElementById("userForm");
+            const productsGrid = document.getElementById("productsGrid");
+            const usersTable = document.getElementById("usersTable");
+
+            // Tab Switching
+            document.querySelectorAll(".tab").forEach((tab) => {
+                tab.addEventListener("click", () => {
+                    const tabName = tab.dataset.tab;
+
+                    document
+                        .querySelectorAll(".tab")
+                        .forEach((t) => t.classList.remove("active"));
+                    tab.classList.add("active");
+
+                    document
+                        .querySelectorAll(".tab-content")
+                        .forEach((content) => {
+                            content.classList.add("hidden");
+                        });
+
+                    if (tabName === "products") {
+                        document
+                            .getElementById("productsTab")
+                            .classList.remove("hidden");
+                    } else if (tabName === "users") {
+                        document
+                            .getElementById("usersTab")
+                            .classList.remove("hidden");
+                        renderUsers();
+                    }
+                });
+            });
+
+            // Page Navigation
+            function showPage(pageName) {
+                document.querySelectorAll(".page").forEach((page) => {
+                    page.classList.remove("active");
+                });
+                document.getElementById(pageName).classList.add("active");
+            }
+
+            // Login
+            loginForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const username = document.getElementById("username").value;
+                const password = document.getElementById("password").value;
+
+                const user = users.find(
+                    (u) => u.username === username && u.password === password
+                );
+
+                if (user && user.status === "Active") {
+                    currentUser = username;
+                    document.getElementById("userDisplay").textContent =
+                        username;
+                    showPage("dashboardPage");
+                    renderProducts();
+                    updateStats();
+                } else if (user && user.status === "Inactive") {
+                    const form = document.getElementById("loginForm");
+                    form.classList.add("shake");
+                    setTimeout(() => form.classList.remove("shake"), 500);
+                    alert(
+                        "Your account is inactive. Please contact administrator."
+                    );
+                } else {
+                    const form = document.getElementById("loginForm");
+                    form.classList.add("shake");
+                    setTimeout(() => form.classList.remove("shake"), 500);
+                    alert("Invalid credentials. Try: admin / password");
+                }
+            });
+
+            // Logout
+            logoutBtn.addEventListener("click", () => {
+                currentUser = null;
+                showPage("loginPage");
+                document.getElementById("username").value = "";
+                document.getElementById("password").value = "";
+            });
+
+            // Update Stats
+            function updateStats() {
+                const totalProducts = products.length;
+                const totalStock = products.reduce(
+                    (sum, p) => sum + p.stock,
+                    0
+                );
+                const totalValue = products.reduce(
+                    (sum, p) => sum + p.price * p.stock,
+                    0
+                );
+
+                document.getElementById("totalProducts").textContent =
+                    totalProducts;
+                document.getElementById("totalStock").textContent = totalStock;
+                document.getElementById("totalValue").textContent =
+                    "$" + totalValue.toFixed(2);
+            }
+
+            // Add Product Button
+            addProductBtn.addEventListener("click", () => {
+                editingProductId = null;
+                document.getElementById("modalTitle").textContent =
+                    "Add Product";
+                productForm.reset();
+                document.getElementById("productId").value = "";
+                productModal.classList.remove("hidden");
+            });
+
+            // Cancel Product
+            document
+                .getElementById("cancelProductBtn")
+                .addEventListener("click", () => {
+                    productModal.classList.add("hidden");
+                });
+
+            // Save Product
+            productForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+
+                const productData = {
+                    name: document.getElementById("productName").value,
+                    sku: document.getElementById("productSKU").value,
+                    price: parseFloat(
+                        document.getElementById("productPrice").value
+                    ),
+                    stock: parseInt(
+                        document.getElementById("productStock").value
+                    ),
+                };
+
+                if (editingProductId) {
+                    const index = products.findIndex(
+                        (p) => p.id === editingProductId
+                    );
+                    products[index] = { ...products[index], ...productData };
+                } else {
+                    productData.id = Date.now();
+                    products.push(productData);
+                }
+
+                productModal.classList.add("hidden");
+                renderProducts();
+                updateStats();
+            });
+
+            // Render Products
+            function renderProducts() {
+                productsGrid.innerHTML = products
+                    .map(
+                        (product) => `
+                <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition p-6 slide-up">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800">${
+                                product.name
+                            }</h3>
+                            <p class="text-sm text-gray-500">SKU: ${
+                                product.sku
+                            }</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                            product.stock > 100
+                                ? "bg-green-100 text-green-700"
+                                : product.stock > 50
+                                ? "bg-yellow-100 text-yellow-700"
+                                : "bg-red-100 text-red-700"
+                        }">
+                            ${product.stock} in stock
+                        </span>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <p class="text-2xl font-bold text-blue-600">${product.price.toFixed(
+                            2
+                        )}</p>
+                    </div>
+                    
+                    <div class="flex space-x-2">
+                        <button onclick="viewProduct(${product.id})"
+                            class="flex-1 bg-blue-50 text-blue-600 py-2 rounded-lg font-semibold hover:bg-blue-100 transition text-sm">
+                            View QR
+                        </button>
+                        <button onclick="editProduct(${product.id})"
+                            class="flex-1 bg-gray-50 text-gray-600 py-2 rounded-lg font-semibold hover:bg-gray-100 transition text-sm">
+                            Edit
+                        </button>
+                        <button onclick="deleteProduct(${product.id})"
+                            class="px-4 bg-red-50 text-red-600 rounded-lg font-semibold hover:bg-red-100 transition text-sm">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            `
+                    )
+                    .join("");
+            }
+
+            // Edit Product
+            window.editProduct = (id) => {
+                const product = products.find((p) => p.id === id);
+                editingProductId = id;
+
+                document.getElementById("modalTitle").textContent =
+                    "Edit Product";
+                document.getElementById("productId").value = product.id;
+                document.getElementById("productName").value = product.name;
+                document.getElementById("productSKU").value = product.sku;
+                document.getElementById("productPrice").value = product.price;
+                document.getElementById("productStock").value = product.stock;
+
+                productModal.classList.remove("hidden");
+            };
+
+            // Delete Product with Modal
+            window.deleteProduct = (id) => {
+                const product = products.find((p) => p.id === id);
+                document.getElementById(
+                    "deleteMessage"
+                ).textContent = `Are you sure you want to delete "${product.name}"? This action cannot be undone.`;
+
+                deleteCallback = () => {
+                    products = products.filter((p) => p.id !== id);
+                    renderProducts();
+                    updateStats();
+                    deleteModal.classList.add("hidden");
+                };
+
+                deleteModal.classList.remove("hidden");
+            };
+
+            // Delete Modal Buttons
+            document
+                .getElementById("confirmDeleteBtn")
+                .addEventListener("click", () => {
+                    if (deleteCallback) {
+                        deleteCallback();
+                        deleteCallback = null;
+                    }
+                });
+
+            document
+                .getElementById("cancelDeleteBtn")
+                .addEventListener("click", () => {
+                    deleteModal.classList.add("hidden");
+                    deleteCallback = null;
+                });
+
+            // View Product with QR
+            window.viewProduct = (id) => {
+                const product = products.find((p) => p.id === id);
+
+                document.getElementById("productDetails").innerHTML = `
+                <div class="space-y-3">
+                    <div>
+                        <p class="text-sm text-gray-500">Product Name</p>
+                        <p class="text-lg font-semibold text-gray-800">${
+                            product.name
+                        }</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">SKU</p>
+                        <p class="text-lg font-semibold text-gray-800">${
+                            product.sku
+                        }</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-sm text-gray-500">Price</p>
+                            <p class="text-lg font-semibold text-blue-600">${product.price.toFixed(
+                                2
+                            )}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Stock</p>
+                            <p class="text-lg font-semibold text-gray-800">${
+                                product.stock
+                            }</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+                const qrContainer = document.getElementById("qrCodeContainer");
+                qrContainer.innerHTML = "";
+
+                const qrDiv = document.createElement("div");
+                qrDiv.id = "qrcode-" + product.id;
+                qrContainer.appendChild(qrDiv);
+
+                new QRCode(qrDiv, {
+                    text: JSON.stringify(product),
+                    width: 200,
+                    height: 200,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H,
+                });
+
+                document.getElementById("downloadQRBtn").onclick = () => {
+                    const canvas = qrDiv.querySelector("canvas");
+                    const url = canvas.toDataURL("image/png");
+                    const link = document.createElement("a");
+                    link.download = `${product.sku}-qrcode.png`;
+                    link.href = url;
+                    link.click();
+                };
+
+                detailsModal.classList.remove("hidden");
+            };
+
+            // Close Details Modal
+            document
+                .getElementById("closeDetailsBtn")
+                .addEventListener("click", () => {
+                    detailsModal.classList.add("hidden");
+                });
+
+            // User Management
+            addUserBtn.addEventListener("click", () => {
+                editingUserId = null;
+                document.getElementById("userModalTitle").textContent =
+                    "Add User";
+                userForm.reset();
+                document.getElementById("userId").value = "";
+                document.getElementById("userPassword").required = true;
+                userModal.classList.remove("hidden");
+            });
+
+            document
+                .getElementById("cancelUserBtn")
+                .addEventListener("click", () => {
+                    userModal.classList.add("hidden");
+                });
+
+            userForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+
+                const userData = {
+                    username: document.getElementById("userUsername").value,
+                    email: document.getElementById("userEmail").value,
+                    role: document.getElementById("userRole").value,
+                    status: document.getElementById("userStatus").value,
+                };
+
+                const password = document.getElementById("userPassword").value;
+                if (password) {
+                    userData.password = password;
+                }
+
+                if (editingUserId) {
+                    const index = users.findIndex(
+                        (u) => u.id === editingUserId
+                    );
+                    users[index] = { ...users[index], ...userData };
+                } else {
+                    userData.id = Date.now();
+                    userData.password = password || "password123";
+                    users.push(userData);
+                }
+
+                userModal.classList.add("hidden");
+                renderUsers();
+            });
+
+            function renderUsers() {
+                usersTable.innerHTML = users
+                    .map(
+                        (user) => `
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 text-sm text-gray-800">${
+                            user.username
+                        }</td>
+                        <td class="px-6 py-4 text-sm text-gray-600">${
+                            user.email
+                        }</td>
+                        <td class="px-6 py-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                                user.role === "Admin"
+                                    ? "bg-purple-100 text-purple-700"
+                                    : user.role === "Manager"
+                                    ? "bg-blue-100 text-blue-700"
+                                    : "bg-gray-100 text-gray-700"
+                            }">
+                                ${user.role}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold ${
+                                user.status === "Active"
+                                    ? "bg-green-100 text-green-700"
+                                    : "bg-red-100 text-red-700"
+                            }">
+                                ${user.status}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex space-x-2">
+                                <button onclick="editUser(${user.id})"
+                                    class="px-3 py-1 bg-blue-50 text-blue-600 rounded font-medium hover:bg-blue-100 transition text-sm">
+                                    Edit
+                                </button>
+                                ${
+                                    user.username !== "admin"
+                                        ? `
+                                <button onclick="deleteUser(${user.id})"
+                                    class="px-3 py-1 bg-red-50 text-red-600 rounded font-medium hover:bg-red-100 transition text-sm">
+                                    Delete
+                                </button>
+                                `
+                                        : ""
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                `
+                    )
+                    .join("");
+            }
+
+            window.editUser = (id) => {
+                const user = users.find((u) => u.id === id);
+                editingUserId = id;
+
+                document.getElementById("userModalTitle").textContent =
+                    "Edit User";
+                document.getElementById("userId").value = user.id;
+                document.getElementById("userUsername").value = user.username;
+                document.getElementById("userEmail").value = user.email;
+                document.getElementById("userRole").value = user.role;
+                document.getElementById("userStatus").value = user.status;
+                document.getElementById("userPassword").value = "";
+                document.getElementById("userPassword").required = false;
+                document.getElementById("userPassword").placeholder =
+                    "Leave blank to keep current password";
+
+                userModal.classList.remove("hidden");
+            };
+
+            window.deleteUser = (id) => {
+                const user = users.find((u) => u.id === id);
+
+                if (user.username === "admin") {
+                    alert("Cannot delete the admin user!");
+                    return;
+                }
+
+                document.getElementById(
+                    "deleteMessage"
+                ).textContent = `Are you sure you want to delete user "${user.username}"? This action cannot be undone.`;
+
+                deleteCallback = () => {
+                    users = users.filter((u) => u.id !== id);
+                    renderUsers();
+                    deleteModal.classList.add("hidden");
+                };
+
+                deleteModal.classList.remove("hidden");
+            };
+
+            // QR Scanner
+            scanQRBtn.addEventListener("click", () => {
+                scannerModal.classList.remove("hidden");
+
+                html5QrCode = new Html5Qrcode("qr-reader");
+
+                html5QrCode
+                    .start(
+                        { facingMode: "environment" },
+                        { fps: 10, qrbox: { width: 250, height: 250 } },
+                        (decodedText) => {
+                            html5QrCode.stop();
+                            scannerModal.classList.add("hidden");
+
+                            try {
+                                const scannedProduct = JSON.parse(decodedText);
+                                const existingProduct = products.find(
+                                    (p) => p.sku === scannedProduct.sku
+                                );
+
+                                if (existingProduct) {
+                                    viewProduct(existingProduct.id);
+                                } else {
+                                    alert(
+                                        `Scanned Product:\n\nName: ${scannedProduct.name}\nSKU: ${scannedProduct.sku}\nPrice: ${scannedProduct.price}\nStock: ${scannedProduct.stock}`
+                                    );
+                                }
+                            } catch (e) {
+                                alert("QR Code Data: " + decodedText);
+                            }
+                        }
+                    )
+                    .catch((err) => {
+                        console.error("Scanner error:", err);
+                        alert(
+                            "Unable to start camera. Please check permissions."
+                        );
+                    });
+            });
+
+            // Close Scanner
+            document
+                .getElementById("closeScannerBtn")
+                .addEventListener("click", () => {
+                    if (html5QrCode) {
+                        html5QrCode.stop();
+                    }
+                    scannerModal.classList.add("hidden");
+                });
+        </script>
+    </body>
+</html>
