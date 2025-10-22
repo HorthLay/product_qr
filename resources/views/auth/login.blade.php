@@ -190,12 +190,12 @@
             </div>
 
             <!-- reCAPTCHA -->
-            <div class="recaptcha-container">
+            {{-- <div class="recaptcha-container">
                 {!! NoCaptcha::display() !!}
                 @error('g-recaptcha-response')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                 @enderror
-            </div>
+            </div> --}}
 
             <!-- Submit Button -->
             <button type="submit"
@@ -267,7 +267,7 @@
 
     </div>
 
-    {!! NoCaptcha::renderJs() !!}
+    {{-- {!! NoCaptcha::renderJs() !!} --}}
 
     <script>
         const togglePassword = document.getElementById("togglePassword");

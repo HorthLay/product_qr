@@ -33,27 +33,9 @@ class LoginController extends Controller
         $request->validate([
             'login' => 'required|string', // can be name or email
             'password' => 'required',
-            'g-recaptcha-response' => 'required',
         ]);
 
-        // Step 2: Verify reCAPTCHA
-        $client = new \GuzzleHttp\Client(['verify' => false]); // disable SSL verification in local
-        $response = $client->post('https://www.google.com/recaptcha/api/siteverify', [
-            'form_params' => [
-                'secret' => env('NOCAPTCHA_SECRET'),
-                'response' => $request->input('g-recaptcha-response'),
-                'remoteip' => $request->ip(),
-            ],
-        ]);
-
-        $body = json_decode((string) $response->getBody());
-        if (!($body->success ?? false)) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'g-recaptcha-response' => 'Captcha verification failed.',
-            ]);
-        }
-
-        // Step 3: Find user by name or email
+        // Step 2: Find user by name or email
         $user = User::where('name', $request->login)
             ->orWhere('email', $request->login)
             ->first();
@@ -70,17 +52,19 @@ class LoginController extends Controller
             throw \Illuminate\Validation\ValidationException::withMessages($errors);
         }
 
-        // Step 4: Check if user is active
+        // Step 3: Check if user is active
         if (!$user->active) {
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'login' => 'Your account is banned. Please contact support.',
             ]);
         }
 
-        // Step 5: Login the user
+        // Step 4: Login the user
         \Illuminate\Support\Facades\Auth::login($user, $request->has('remember'));
+
         return redirect()->route('home');
     }
+
 
 
 
